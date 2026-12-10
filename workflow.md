@@ -62,11 +62,11 @@ Do not record API keys, credentials, tokens, passwords, unnecessary personal inf
 
 ## Research objective
 
-_Record the scientific question or research objective as soon as it is known._
+Automate Sentinel-2 IAV class mapping in Google Earth Engine using the existing reflectance mosaic workflow and the trained R random forest. Apply the cloud and bad-pixel mask, compute MCARI, MNDWI, NDMI, and VARI on the resampled mosaic, and classify using those indices plus B2, B3, B4, B5, B11, and B12. Start with one dated mosaic to verify preprocessing and prediction before automating scene selection.
 
 ## Agent and tools
 
-_Record the agent and tools being used when known._
+Codex desktop and Git on Windows. The Earthaccess Windows installer reported that inference verification passed for Codex.
 
 ## Milestones
 
@@ -79,3 +79,27 @@ _Append short, factual entries below. Include only the fields that are relevant.
 - **Outcome:** Successful, partially successful, failed, or blocked.
 - **Evidence:** Relevant output, artifact path, result identifier, or other verifiable evidence.
 - **Human involvement:** Important participant decisions, corrections, or interventions.
+
+### 2026-12-09 — Drafted the masked Sentinel-2 mosaic
+
+- **Task:** Adapt the existing Earth Engine reflectance workflow for in-place classification and a single final map export.
+- **Outcome:** Drafted the resampled, scaled, and Cloud Score+ masked mosaic for the 2026-11-04 reference date. JavaScript syntax passed locally. Earth Engine execution, index calculations, and model inference remain pending.
+- **Evidence:** `work/sentinel2_mosaic.js`.
+- **Human involvement:** The participant supplied the working mosaic script, identified repeated intermediate exports as a bottleneck, and specified that usable pixels must meet both SCL 4–7 and Cloud Score+ `cs >= 0.60`. The draft applies both checks per tile before mosaicking.
+- **Testing area:** The participant supplied a smaller lon/lat rectangle for testing. The draft uses it for scene filtering and mosaic clipping, with a switch to restore the full boundary.
+
+### 2026-12-09 — Ported the R index formulas
+
+- **Outcome:** Added MCARI, MNDWI, NDMI, and VARI after mosaicking and scaling. The code uses B8A for NDMI and replaces exact zero denominators with 0.0001, matching the supplied R functions. The ten predictor bands are selected in model order. Earth Engine execution and model inference remain pending.
+- **Evidence:** `work/sentinel2_mosaic.js` and the participant's `index_functions.R`.
+
+### 2026-12-09 — Converted the fitted R forest to tree text
+
+- **Outcome:** The saved `rf2` classification forest contains 250 fitted trees and ten numeric predictors matching the mosaic stack. Exported the tree rules to a local CSV outside Git and connected a configurable tree table to the Earth Engine script. Asset ingestion and comparison against R predictions remain pending.
+- **Evidence:** `work/export_rf_trees.R` and `work/sentinel2_mosaic.js`.
+- **Human involvement:** The participant provided the uploaded Earth Engine table asset ID. The script now references it and requests a small classification sample in test mode. No image export is enabled.
+
+### 2026-12-09 — Previewed the class map in Earth Engine
+
+- **Outcome:** The participant reported that the class map rendered for the small test area. Agreement with R predictions remains unverified.
+- **Human involvement:** The participant supplied the seven class colors used in the preview.
